@@ -5,8 +5,8 @@ var radius = 10;
 var x = c.width / 2;
 var y = c.height - 10;
 
-var dx = 2;
-var dy = -2;
+var dx = 3.5;
+var dy = -3.5;
 
 var paddlex = c.width / 2;
 var paddley = c.height - 10;
@@ -36,12 +36,14 @@ for (let i = 0; i < brickColumn; i++) {
 
 var score = 0;
 var lives = 3;
+var gameRunning = true;
 
 document.addEventListener("keydown", keyDownHandler, false);
 document.addEventListener("keyup", keyUpHandler, false);
 document.addEventListener("mousemove", mouseMoveHandler, false);
 
 document.getElementById("retryBtn").addEventListener("click", retryGame, false);
+document.getElementById("playAgainBtn").addEventListener("click", retryGameFromPopup, false);
 
 function keyDownHandler(e) {
     if (e.keyCode == 37) {
@@ -119,7 +121,7 @@ function detecHits(){
                     bricks[i][j].drawBrick = false;
                     score++;
                     if(score == brickColumn*brickRow){
-                        alert("ERES EL MEJOR :)");
+                        showWinnersPopup();
                     }
                 }
             }
@@ -148,6 +150,10 @@ function draw() {
     drawLives();
     detecHits();
 
+    if (!gameRunning) {
+        return;
+    }
+
     if (x + dx > c.width - radius || x + dx < radius) {
         dx = -dx;
     }
@@ -166,8 +172,8 @@ function draw() {
                 } else {
                     x = c.width / 2;
                     y = c.height - 10;
-                    dx = 2;
-                    dy = -2;
+                    dx = 3.5;
+                    dy = -3.5;
                     paddlex = c.width  / 2;
                 }
             }
@@ -193,11 +199,23 @@ function gameOver() {
     document.getElementById("retryBtn").style.display = "block";
 }
 
-function retryGame() {
+function showWinnersPopup() {
+    gameRunning = false;
+    document.getElementById("winnersPopup").style.display = "flex";
+}
+
+function retryGameFromPopup() {
+    document.getElementById("winnersPopup").style.display = "none";
+    resetGame();
+    gameRunning = true;
+    draw();
+}
+
+function resetGame() {
     x = c.width / 2;
     y = c.height - 10;
-    dx = 2;
-    dy = -2;
+    dx = 3.5;
+    dy = -3.5;
     paddlex = c.width / 2;
     score = 0;
     lives = 3;
@@ -207,7 +225,11 @@ function retryGame() {
             bricks[i][j].drawBrick = true;
         }
     }
-    
+}
+
+function retryGame() {
+    resetGame();
+    gameRunning = true;
     document.getElementById("myArkanoidGameOver").style.display = "none";
     document.getElementById("retryBtn").style.display = "none";
     
